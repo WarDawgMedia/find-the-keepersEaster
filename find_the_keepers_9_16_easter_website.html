@@ -1,0 +1,2165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Find the Keepers — Easter Edition • Brumpacks &amp; SuperBudBrosBrum</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-dark: #060907;
+      --emerald-950: #051810;
+      --emerald-900: #0a2e1f;
+      --gold-100: #fff5cc;
+      --gold-300: #f2c94c;
+      --gold-400: #d4af37;
+      --easter-spring: #86efac;
+      --easter-lilac: #e9d5ff;
+      --text-main: #f8faf7;
+      --text-muted: #c8d6ce;
+      --panel-bg: rgba(7, 16, 12, 0.91);
+      --panel-card: rgba(10, 22, 16, 0.94);
+      --border-gold: rgba(242, 201, 76, 0.56);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg-dark);
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      touch-action: manipulation;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+
+    .app-wrap {
+      width: 100%;
+      max-width: min(460px, calc(100vh * 9 / 16));
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .book-shell {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      aspect-ratio: 9 / 16;
+      min-height: calc(100vh - 16px);
+      border-radius: var(--radius-lg);
+      border: 1.5px solid var(--border-gold);
+      background: radial-gradient(circle at top, var(--emerald-900), var(--bg-dark) 75%);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7);
+      overflow-y: auto;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .book-shell.scorecard-backdrop {
+      background-image:
+        linear-gradient(180deg, rgba(5, 10, 7, 0.8) 0%, rgba(5, 10, 7, 0.88) 55%, rgba(5, 10, 7, 0.95) 100%),
+        var(--scorecard-bg-img);
+      background-size: cover;
+      background-position: center top;
+      background-repeat: no-repeat;
+    }
+
+    .book-shell.cover-backdrop {
+      background-image:
+        linear-gradient(180deg, rgba(5, 11, 8, 0.85) 0%, rgba(5, 11, 8, 0.92) 55%, rgba(5, 11, 8, 0.96) 100%),
+        var(--cover-img);
+      background-size: cover;
+      background-position: center top;
+      background-repeat: no-repeat;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 10px 12px;
+      background: rgba(5, 9, 7, 0.94);
+      border-bottom: 1px solid rgba(242, 201, 76, 0.3);
+    }
+
+    .brand-tag {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1rem;
+      letter-spacing: 0.08em;
+      color: var(--gold-300);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .easter-tag {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 0.82rem;
+      letter-spacing: 0.08em;
+      padding: 3px 7px;
+      border-radius: 999px;
+      color: #071910;
+      background: linear-gradient(180deg, #bbf7d0, #86efac);
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      white-space: nowrap;
+    }
+
+    .admin-trigger-btn {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 0.9rem;
+      letter-spacing: 0.08em;
+      padding: 5px 10px;
+      min-height: 32px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(242, 201, 76, 0.45);
+      background: rgba(14, 61, 43, 0.75);
+      color: var(--gold-300);
+      cursor: pointer;
+    }
+
+    .page-stage {
+      flex: 1;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .page {
+      display: none;
+      flex: 1;
+    }
+
+    .page.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .artwork-card {
+      position: relative;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-gold);
+      overflow: hidden;
+      background: #070d09;
+    }
+
+    .artwork-card img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .cover-full-trigger {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      width: 100%;
+      padding: 0;
+      margin: 0;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .cover-full-trigger video {
+      display: block;
+      width: 100%;
+      flex: 1;
+      aspect-ratio: 9 / 16;
+      object-fit: cover;
+      background: #050a07;
+    }
+
+    .rules-video {
+      display: block;
+      width: 100%;
+      flex: 1;
+      aspect-ratio: 9 / 16;
+      object-fit: cover;
+      background: #050a07;
+    }
+
+    .cover-tap-hint {
+      display: block;
+      padding: 10px 12px;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.15rem;
+      letter-spacing: 0.1em;
+      color: var(--gold-100);
+      background: linear-gradient(180deg, rgba(14, 61, 43, 0.85), rgba(5, 13, 9, 0.96));
+      border-top: 1px solid rgba(242, 201, 76, 0.35);
+    }
+
+    .rules-overlay-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .btn {
+      width: 100%;
+      min-height: 50px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.18rem;
+      letter-spacing: 0.09em;
+      cursor: pointer;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn:active {
+      transform: scale(0.985);
+    }
+
+    .btn-gold {
+      color: #140f02;
+      background: linear-gradient(180deg, #ffe58f 0%, #f2c94c 55%, #c7961c 100%);
+      border: 1px solid #fff0b8;
+    }
+
+    .btn-secondary {
+      color: var(--gold-100);
+      background: rgba(10, 26, 19, 0.9);
+      border: 1px solid var(--border-gold);
+    }
+
+    .btn-danger-outline {
+      color: #fecaca;
+      background: rgba(69, 16, 16, 0.72);
+      border: 1px solid rgba(239, 68, 68, 0.55);
+    }
+
+    .panel {
+      background: var(--panel-bg);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .section-heading {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.55rem;
+      letter-spacing: 0.08em;
+      color: var(--gold-300);
+      margin: 0 0 8px;
+      text-align: center;
+    }
+
+    .id-banner {
+      text-align: center;
+      padding: 16px 12px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(145deg, rgba(14, 61, 43, 0.7), rgba(6, 14, 10, 0.95));
+      border: 1.5px solid var(--gold-300);
+      margin: 12px 0 14px;
+    }
+
+    .id-banner-label {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--gold-300);
+    }
+
+    .id-banner-code {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.2rem;
+      letter-spacing: 0.1em;
+      color: var(--gold-100);
+      line-height: 1.1;
+      margin-top: 2px;
+    }
+
+    .scorecard-banner-wrap {
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1.5px solid var(--border-gold);
+      margin-bottom: 10px;
+      background: var(--panel-bg);
+    }
+
+    .scorecard-banner-wrap img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .hud-box {
+      background: rgba(6, 13, 9, 0.94);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+
+    .hud-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      margin-bottom: 6px;
+    }
+
+    .progress-bar {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #c7961c, #ffe58f);
+      transition: width 0.2s ease;
+    }
+
+    .hud-counts {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      text-align: center;
+      font-size: 0.78rem;
+    }
+
+    .hud-pill {
+      padding: 5px 6px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(242, 201, 76, 0.22);
+    }
+
+    .hud-pill strong {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.15rem;
+      display: block;
+      line-height: 1;
+    }
+
+    .strains-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .strain-row-card {
+      background: var(--panel-card);
+      border: 1.5px solid rgba(242, 201, 76, 0.36);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+
+    .strain-row-card.is-complete {
+      border-color: rgba(242, 201, 76, 0.78);
+    }
+
+    .strain-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .strain-num-badge {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.45rem;
+      letter-spacing: 0.06em;
+      color: var(--gold-300);
+    }
+
+    .strain-picked-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text-muted);
+    }
+
+    .strain-picked-tag.keep {
+      background: rgba(34, 197, 94, 0.18);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.45);
+    }
+
+    .strain-picked-tag.drop {
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+    }
+
+    .verdict-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .verdict-btn {
+      min-height: 48px;
+      border-radius: var(--radius-sm);
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.2rem;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
+      color: var(--text-main);
+    }
+
+    .verdict-btn.btn-keep {
+      background: linear-gradient(180deg, #166534, #092b16);
+      border-color: rgba(74, 222, 128, 0.45);
+    }
+
+    .verdict-btn.btn-keep.active {
+      background: linear-gradient(180deg, #22c55e, #15803d);
+      color: #05160b;
+      border-color: #bbf7d0;
+    }
+
+    .verdict-btn.btn-get-rid {
+      background: linear-gradient(180deg, #991b1b, #450a0a);
+      border-color: rgba(248, 113, 113, 0.45);
+    }
+
+    .verdict-btn.btn-get-rid.active {
+      background: linear-gradient(180deg, #ef4444, #b91c1c);
+      color: #fff;
+      border-color: #fecaca;
+    }
+
+    .guess-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--gold-300);
+      margin-bottom: 5px;
+    }
+
+    .comment-input {
+      width: 100%;
+      min-height: 64px;
+      resize: vertical;
+      padding: 10px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(242, 201, 76, 0.35);
+      background: rgba(4, 10, 7, 0.9);
+      color: var(--text-main);
+      font-size: 1rem;
+    }
+
+    .comment-input:focus {
+      outline: none;
+      border-color: var(--gold-300);
+    }
+
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .stat-box {
+      background: var(--panel-bg);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-sm);
+      padding: 10px 6px;
+      text-align: center;
+    }
+
+    .stat-box strong {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.55rem;
+      display: block;
+      line-height: 1.05;
+    }
+
+    .stat-box span {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold-300);
+    }
+
+    .alert-box {
+      padding: 11px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.86rem;
+      margin-bottom: 12px;
+    }
+
+    .alert-warn {
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(248, 113, 113, 0.55);
+      color: #fecaca;
+    }
+
+    .alert-ok {
+      background: rgba(34, 197, 94, 0.16);
+      border: 1px solid rgba(74, 222, 128, 0.5);
+      color: #bbf7d0;
+    }
+
+    .breakdown-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .breakdown-item {
+      background: var(--panel-bg);
+      border: 1px solid rgba(242, 201, 76, 0.3);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      font-size: 0.85rem;
+    }
+
+    .breakdown-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+    }
+
+    .breakdown-note {
+      margin-top: 4px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-style: italic;
+      word-break: break-word;
+    }
+
+    .thank-you-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: radial-gradient(circle at top, rgba(14, 61, 43, 0.95), rgba(4, 10, 7, 0.98) 75%);
+    }
+
+    .thank-you-overlay.open {
+      display: flex;
+    }
+
+    .thank-you-card {
+      width: 100%;
+      max-width: min(440px, calc(100vh * 9 / 16));
+      padding: 24px 18px;
+      border-radius: var(--radius-lg);
+      border: 2px solid var(--gold-300);
+      background: linear-gradient(165deg, rgba(8, 40, 28, 0.97), rgba(5, 11, 8, 0.99));
+      text-align: center;
+    }
+
+    .thank-you-banner {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.85rem;
+      line-height: 1.15;
+      letter-spacing: 0.06em;
+      color: var(--gold-100);
+      margin: 0 0 12px;
+    }
+
+    .thank-you-sub {
+      font-size: 0.88rem;
+      color: var(--gold-300);
+      margin-bottom: 16px;
+    }
+
+    .field-group {
+      margin-bottom: 12px;
+    }
+
+    .field-group label {
+      display: block;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold-300);
+      margin-bottom: 5px;
+    }
+
+    .field-group input,
+    .field-group select {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-gold);
+      background: rgba(4, 10, 7, 0.92);
+      color: var(--text-main);
+      font-size: 1rem;
+    }
+
+    .admin-mode-pill {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-top: 6px;
+      background: rgba(242, 201, 76, 0.14);
+      border: 1px solid rgba(242, 201, 76, 0.45);
+      color: var(--gold-100);
+    }
+
+    .admin-player-card {
+      background: var(--panel-card);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .admin-player-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(242, 201, 76, 0.22);
+      margin-bottom: 10px;
+    }
+
+    .admin-inspector-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: rgba(4, 10, 7, 0.78);
+      border: 1px solid rgba(242, 201, 76, 0.28);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+    }
+
+    .admin-inspector-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .admin-strain-select {
+      min-height: 38px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-gold);
+      background: rgba(8, 24, 17, 0.95);
+      color: var(--gold-100);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .admin-verdict-pill {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.05rem;
+      letter-spacing: 0.08em;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+    }
+
+    .admin-verdict-pill.keep {
+      background: rgba(34, 197, 94, 0.2);
+      color: #4ade80;
+      border: 1px solid rgba(74, 222, 128, 0.5);
+    }
+
+    .admin-verdict-pill.drop {
+      background: rgba(239, 68, 68, 0.22);
+      color: #f87171;
+      border: 1px solid rgba(248, 113, 113, 0.5);
+    }
+
+    .admin-verdict-pill.none {
+      background: rgba(242, 201, 76, 0.14);
+      color: var(--gold-300);
+      border: 1px solid rgba(242, 201, 76, 0.4);
+    }
+
+    .admin-comment-box {
+      width: 100%;
+      min-height: 58px;
+      resize: vertical;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(242, 201, 76, 0.35);
+      background: rgba(4, 10, 7, 0.92);
+      color: var(--text-main);
+      font-size: 0.92rem;
+    }
+
+    .admin-delete-player-btn {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 0.88rem;
+      letter-spacing: 0.08em;
+      padding: 4px 10px;
+      min-height: 30px;
+      border-radius: var(--radius-sm);
+      color: #fecaca;
+      background: rgba(127, 29, 29, 0.55);
+      border: 1px solid rgba(248, 113, 113, 0.55);
+      cursor: pointer;
+    }
+
+    .admin-delete-player-btn:hover {
+      background: rgba(185, 28, 28, 0.8);
+      border-color: #fca5a5;
+    }
+
+    .admin-delete-player-btn:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
+
+    .admin-confirm-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      border-radius: var(--radius-sm);
+      background: rgba(127, 29, 29, 0.35);
+      border: 1px solid rgba(248, 113, 113, 0.6);
+      font-size: 0.82rem;
+      color: #fecaca;
+    }
+
+    .admin-confirm-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .admin-mini-btn {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 0.85rem;
+      letter-spacing: 0.07em;
+      padding: 4px 10px;
+      min-height: 28px;
+      border-radius: 6px;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+
+    .admin-mini-btn.confirm {
+      background: #dc2626;
+      color: #fff;
+      border-color: #fca5a5;
+    }
+
+    .admin-mini-btn.cancel {
+      background: rgba(10, 26, 19, 0.9);
+      color: var(--gold-100);
+      border-color: var(--border-gold);
+    }
+
+    .stack {
+      display: grid;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .error-msg {
+      color: #fca5a5;
+      font-size: 0.84rem;
+      margin-top: 8px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-wrap">
+    <div class="book-shell" id="bookShell">
+      <header class="topbar">
+        <span class="brand-tag">Find the Keepers</span>
+        <div class="topbar-right">
+          <span class="easter-tag">Easter Hunt</span>
+          <span class="player-badge" id="topPlayerBadge">ID: ---</span>
+          <button type="button" class="admin-trigger-btn" id="openAdminBtn">Admin</button>
+        </div>
+      </header>
+
+      <main class="page-stage">
+        <!-- PAGE 1: MAIN COVER -->
+        <section class="page active" id="page-cover" aria-label="Main Cover">
+          <div class="artwork-card">
+            <button type="button" class="cover-full-trigger" id="openFromCoverBtn" aria-label="Open Find the Keepers Easter Edition">
+              <video
+                id="coverVideo"
+                autoplay
+                loop
+                muted
+                playsinline
+                webkit-playsinline
+                preload="auto"
+                poster="Stoner%20Easter_%20Find%20the%20Keepers.png"
+                aria-label="Find the Keepers Easter Edition Title Cover Video"
+              >
+                <source src="Vertical%20Easter%20cannabis%20animation.mp4" type="video/mp4" />
+                <source src="Stoner%20rabbit%20smoking%20animation.mp4" type="video/mp4" />
+                <source src="cover.mp4" type="video/mp4" />
+              </video>
+              <img id="coverImg" alt="Find the Keepers Easter Edition Main Cover" style="display: none;" />
+              <span class="cover-tap-hint">Tap Cover to Start Easter Hunt</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- PAGE 2: THE RULES -->
+        <section class="page" id="page-rules" aria-label="The Rules">
+          <div class="artwork-card">
+            <video
+              id="rulesVideo"
+              class="rules-video"
+              autoplay
+              loop
+              muted
+              playsinline
+              webkit-playsinline
+              preload="auto"
+              poster="Cannabis%20Easter%20Game%20Rules%20Poster.png"
+              aria-label="Find the Keepers The Rules Easter Video"
+            >
+              <source src="Animated%20rules%20poster%20vertical.mp4" type="video/mp4" />
+              <source src="Vertical%20Easter%20rules%20animation.mp4" type="video/mp4" />
+              <source src="Animated%20rabbit%20smoking%20poster.mp4" type="video/mp4" />
+              <source src="Cannabis%20Easter%20Game%20Rules%20Poster.mp4" type="video/mp4" />
+              <source src="rules.mp4" type="video/mp4" />
+            </video>
+            <img id="rulesImg" alt="Find the Keepers The Rules" style="display: none;" />
+          </div>
+          <div class="rules-overlay-actions">
+            <button type="button" class="btn btn-gold" id="startScorecardBtn">Start Scorecard</button>
+            <button type="button" class="btn btn-secondary" id="backCoverBtn">Back</button>
+          </div>
+        </section>
+
+        <!-- PAGE 3: PLAYER ID RECOGNISED -->
+        <section class="page" id="page-player-id" aria-label="Player Registration">
+          <div class="panel">
+            <h2 class="section-heading">Player ID Recognised</h2>
+            <p style="margin: 0; font-size: 0.9rem; text-align: center; color: var(--text-muted);">
+              Your unique ID was automatically generated for your scorecard. No manual entry needed.
+            </p>
+            <div class="id-banner">
+              <div class="id-banner-label">Your Unique Player ID</div>
+              <div class="id-banner-code" id="playerIdDisplay">FTK-000000</div>
+            </div>
+            <div class="stack">
+              <button type="button" class="btn btn-gold" id="beginScoringBtn">Begin Scoring (15 Strains)</button>
+              <button type="button" class="btn btn-secondary" id="backRulesBtn">Back to Rules</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- PAGE 4: STRAIN SCORECARD -->
+        <section class="page" id="page-scorecard" aria-label="Strain Scorecard">
+          <div class="scorecard-banner-wrap">
+            <img id="scorecardBannerImg" alt="Strain's Scorecard" />
+          </div>
+
+          <div class="hud-box">
+            <div class="hud-row">
+              <span><strong>Player ID:</strong> <span id="hudPlayerId">---</span></span>
+              <span id="hudProgressLabel">0 / 15 Done</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" id="hudProgressFill"></div>
+            </div>
+            <div class="hud-counts">
+              <div class="hud-pill">
+                <strong id="hudKeep" style="color: #4ade80;">0</strong>
+                <span>Keep</span>
+              </div>
+              <div class="hud-pill">
+                <strong id="hudDrop" style="color: #f87171;">0</strong>
+                <span>Get Rid</span>
+              </div>
+              <div class="hud-pill">
+                <strong id="hudMissing" style="color: var(--gold-300);">15</strong>
+                <span>Left</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="strains-grid" id="strainsGrid"></div>
+
+          <div class="stack">
+            <button type="button" class="btn btn-gold" id="reviewResultsBtn">Review &amp; Submit Results</button>
+            <button type="button" class="btn btn-secondary" id="backToIdBtn">Back to Player ID</button>
+          </div>
+        </section>
+
+        <!-- PAGE 5: PLAYER FINAL RESULTS & SUBMISSION -->
+        <section class="page" id="page-results" aria-label="Final Results">
+          <div class="panel" style="margin-bottom: 12px; text-align: center;">
+            <h2 class="section-heading" style="margin-bottom: 4px;">Your Scorecard Summary</h2>
+            <div style="font-size: 0.86rem; color: var(--gold-100);">
+              Player ID: <strong id="resPlayerId">---</strong>
+            </div>
+          </div>
+
+          <div id="submitStatusBanner" class="alert-box alert-ok" style="display: none;"></div>
+          <div id="unansweredWarning" class="alert-box alert-warn"></div>
+
+          <div class="stats-strip">
+            <div class="stat-box">
+              <strong id="resKeep" style="color: #4ade80;">0</strong>
+              <span>Keep</span>
+            </div>
+            <div class="stat-box">
+              <strong id="resDrop" style="color: #f87171;">0</strong>
+              <span>Get Rid</span>
+            </div>
+            <div class="stat-box">
+              <strong id="resMissing" style="color: var(--gold-300);">15</strong>
+              <span>Unanswered</span>
+            </div>
+          </div>
+
+          <div class="breakdown-list" id="playerBreakdownList"></div>
+
+          <div class="stack">
+            <button type="button" class="btn btn-gold" id="finalSubmitBtn">Submit Scorecard</button>
+            <button type="button" class="btn btn-secondary" id="editAnswersBtn">Back to Scorecard</button>
+          </div>
+        </section>
+
+        <!-- ADMIN LOGIN PAGE -->
+        <section class="page" id="page-admin-login" aria-label="Admin Login">
+          <div class="panel">
+            <h2 class="section-heading">Admin Results Login</h2>
+            <p style="margin: 0 0 14px; font-size: 0.86rem; color: var(--text-muted); text-align: center;">
+              Restricted to competition organisers only.
+            </p>
+            <form id="adminLoginForm">
+              <div class="field-group">
+                <label for="adminIdInput">Admin ID</label>
+                <input type="text" id="adminIdInput" autocomplete="username" required />
+              </div>
+              <div class="field-group">
+                <label for="adminPassInput">Admin Password</label>
+                <input type="password" id="adminPassInput" autocomplete="current-password" required />
+              </div>
+              <button type="submit" class="btn btn-gold">Unlock Results</button>
+              <div class="error-msg" id="adminLoginError"></div>
+            </form>
+            <div class="stack">
+              <button type="button" class="btn btn-secondary" id="cancelAdminLoginBtn">Return to Game</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ADMIN DASHBOARD (ADMIN ONLY) -->
+        <section class="page" id="page-admin-dashboard" aria-label="Admin Results Dashboard">
+          <div class="panel" style="margin-bottom: 12px;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap;">
+              <div>
+                <h2 class="section-heading" style="margin: 0; text-align: left;">Admin Results</h2>
+                <span class="admin-mode-pill" id="adminStorageModeBadge">Storage: Local Browser</span>
+              </div>
+              <button type="button" class="admin-trigger-btn" id="adminLogoutBtn">Lock Admin</button>
+            </div>
+
+            <div class="stats-strip">
+              <div class="stat-box">
+                <strong id="adminTotalPlayers">0</strong>
+                <span>Submissions</span>
+              </div>
+              <div class="stat-box">
+                <strong id="adminAvgKeep">0.0</strong>
+                <span>Avg Keep</span>
+              </div>
+              <div class="stat-box">
+                <strong id="adminAvgDrop">0.0</strong>
+                <span>Avg Get Rid</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="adminActionBanner" class="alert-box" style="display: none;"></div>
+          <div id="adminSubmissionsContainer"></div>
+
+          <div class="stack">
+            <button type="button" class="btn btn-secondary" id="exportCsvBtn">Export All Results (CSV)</button>
+            <button type="button" class="btn btn-danger-outline" id="clearAllSubmissionsBtn">Clear Saved Submissions</button>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- FULL-SCREEN POST-SUBMISSION BANNER -->
+  <div class="thank-you-overlay" id="thankYouOverlay" role="dialog" aria-modal="true" aria-labelledby="thankYouHeading">
+    <div class="thank-you-card">
+      <p class="thank-you-banner" id="thankYouHeading">
+        Happy Easter &amp; thank you for playing Find The Keepers, powered by BrumPacks and SuperBudBrosBrum
+      </p>
+      <p class="thank-you-sub" id="thankYouPlayerMeta"></p>
+      <div class="stack">
+        <button type="button" class="btn btn-gold" id="viewSubmittedSummaryBtn">View Submitted Summary</button>
+        <button type="button" class="btn btn-secondary" id="returnCoverFromThanksBtn">Back to Cover</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const BACKEND_CONFIG = {
+      supabaseUrl: "https://gtdqdctrgjhfcayilzvl.supabase.co",
+      supabaseAnonKey: "sb_publishable_cVZgjr-DJ_an3BLwRl-llQ_7MdtjE1y",
+      tableName: "submissions"
+    };
+
+    const IMAGE_PATHS = {
+      cover: "Stoner Easter_ Find the Keepers.png",
+      coverFallback: "edit-this-image (1).jpg",
+      rules: "Cannabis Easter Game Rules Poster.png",
+      rulesFallback: "edit-this-image.jpg",
+      scorecard: "Gemini_Generated_Image_c3v5cdc3v5cdc3v5.jpg",
+      scorecardBackground: "Gritty Drum and Bass Graffiti Wall.png"
+    };
+
+    const ADMIN_CREDENTIALS = {
+      id: "Brumpacks1",
+      password: "Brumpacks1"
+    };
+
+    function createProceduralEasterCoverDataUrl() {
+      const c = document.createElement("canvas");
+      c.width = 540;
+      c.height = 960;
+      const ctx = c.getContext("2d");
+
+      const bg = ctx.createRadialGradient(270, 380, 40, 270, 480, 620);
+      bg.addColorStop(0, "#123b26");
+      bg.addColorStop(0.55, "#07170f");
+      bg.addColorStop(1, "#040705");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 540, 960);
+
+      ctx.strokeStyle = "#f2c94c";
+      ctx.lineWidth = 6;
+      ctx.strokeRect(18, 18, 504, 924);
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#86efac";
+      ctx.font = "bold 28px 'Bebas Neue', sans-serif";
+      ctx.fillText("EASTER EDITION • BRUMPACKS & SUPERBUDBROSBRUM", 270, 120);
+
+      ctx.fillStyle = "#ffe58f";
+      ctx.font = "bold 96px 'Bebas Neue', sans-serif";
+      ctx.fillText("FIND THE", 270, 370);
+      ctx.fillText("KEEPERS", 270, 470);
+
+      ctx.fillStyle = "#09281c";
+      ctx.strokeStyle = "#f2c94c";
+      ctx.lineWidth = 3;
+      ctx.fillRect(145, 535, 250, 68);
+      ctx.strokeRect(145, 535, 250, 68);
+
+      ctx.fillStyle = "#fff5cc";
+      ctx.font = "bold 42px 'Bebas Neue', sans-serif";
+      ctx.fillText("TAP TO OPEN", 270, 582);
+
+      ctx.fillStyle = "#c8d6ce";
+      ctx.font = "18px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText("Upload 'Vertical Easter cannabis animation.mp4'", 270, 810);
+      ctx.fillText("beside index.html for all visitors.", 270, 838);
+
+      return c.toDataURL("image/png");
+    }
+
+    function createProceduralEasterRulesDataUrl() {
+      const c = document.createElement("canvas");
+      c.width = 540;
+      c.height = 960;
+      const ctx = c.getContext("2d");
+
+      ctx.fillStyle = "#060b08";
+      ctx.fillRect(0, 0, 540, 960);
+
+      ctx.strokeStyle = "#f2c94c";
+      ctx.lineWidth = 5;
+      ctx.strokeRect(18, 18, 504, 924);
+
+      ctx.fillStyle = "#f2c94c";
+      ctx.font = "bold 56px 'Bebas Neue', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("THE RULES — EASTER EDITION", 270, 110);
+
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#f8faf7";
+      ctx.font = "20px 'Plus Jakarta Sans', sans-serif";
+      const lines = [
+        "1. Your unique Player ID is generated automatically.",
+        "2. Review all 15 strains and pick KEEP or GET RID.",
+        "3. Add optional guesses/notes for each strain.",
+        "4. Review your summary and submit your scorecard.",
+        "5. Upload 'Cannabis Easter Game Rules Poster.png'",
+        "   next to index.html so visitors see your artwork."
+      ];
+      lines.forEach((line, idx) => {
+        ctx.fillText(line, 44, 220 + idx * 82);
+      });
+
+      return c.toDataURL("image/png");
+    }
+
+    function applyImages() {
+      const coverImg = document.getElementById("coverImg");
+      const coverVideo = document.getElementById("coverVideo");
+      const rulesImg = document.getElementById("rulesImg");
+      const rulesVideo = document.getElementById("rulesVideo");
+      const scorecardBannerImg = document.getElementById("scorecardBannerImg");
+
+      const coverProcedural = createProceduralEasterCoverDataUrl();
+      const rulesProcedural = createProceduralEasterRulesDataUrl();
+
+      function attachImageWithFallback(imgEl, primarySrc, secondarySrc, finalProceduralSrc) {
+        let stage = 0;
+        imgEl.addEventListener("error", () => {
+          stage += 1;
+          if (stage === 1 && secondarySrc) {
+            imgEl.src = secondarySrc;
+          } else if (stage === 2 && finalProceduralSrc) {
+            imgEl.src = finalProceduralSrc;
+          } else {
+            imgEl.style.display = "none";
+          }
+        });
+        imgEl.src = primarySrc;
+      }
+
+      scorecardBannerImg.addEventListener("error", () => {
+        scorecardBannerImg.style.display = "none";
+      });
+
+      attachImageWithFallback(coverImg, IMAGE_PATHS.cover, IMAGE_PATHS.coverFallback, coverProcedural);
+      attachImageWithFallback(rulesImg, IMAGE_PATHS.rules, IMAGE_PATHS.rulesFallback, rulesProcedural);
+      scorecardBannerImg.src = IMAGE_PATHS.scorecard;
+
+      if (coverVideo) {
+        coverVideo.muted = true;
+        coverVideo.play().catch(() => {});
+        coverVideo.addEventListener("error", () => {
+          coverVideo.style.display = "none";
+          coverImg.style.display = "block";
+        });
+        const sources = Array.from(coverVideo.querySelectorAll("source"));
+        if (sources.length) {
+          const lastSource = sources[sources.length - 1];
+          lastSource.addEventListener("error", () => {
+            coverVideo.style.display = "none";
+            coverImg.style.display = "block";
+          });
+        }
+      }
+
+      if (rulesVideo) {
+        rulesVideo.muted = true;
+        rulesVideo.play().catch(() => {});
+        rulesVideo.addEventListener("error", () => {
+          rulesVideo.style.display = "none";
+          rulesImg.style.display = "block";
+        });
+        const rSources = Array.from(rulesVideo.querySelectorAll("source"));
+        if (rSources.length) {
+          const lastRSource = rSources[rSources.length - 1];
+          lastRSource.addEventListener("error", () => {
+            rulesVideo.style.display = "none";
+            rulesImg.style.display = "block";
+          });
+        }
+      }
+
+      document.getElementById("bookShell").style.setProperty(
+        "--scorecard-bg-img",
+        `url("${encodeURI(IMAGE_PATHS.scorecardBackground)}")`
+      );
+    }
+
+    function createUniquePlayerId() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      const bytes = new Uint8Array(6);
+      if (window.crypto && window.crypto.getRandomValues) {
+        window.crypto.getRandomValues(bytes);
+      } else {
+        for (let i = 0; i < 6; i++) bytes[i] = Math.floor(Math.random() * 256);
+      }
+      let code = "";
+      for (let i = 0; i < 6; i++) code += chars[bytes[i] % chars.length];
+      return `FTK-${code}`;
+    }
+
+    const TOTAL_STRAINS = 15;
+    const PLAYER_ID_KEY = "ftk_player_id_v3";
+    const DRAFT_KEY_PREFIX = "ftk_draft_v3_";
+    const SUBMISSIONS_LIST_KEY = "ftk_admin_submissions_v3";
+    const ADMIN_AUTH_SESSION_KEY = "ftk_admin_authed_v3";
+
+    function getPlayerId() {
+      try {
+        let pid = localStorage.getItem(PLAYER_ID_KEY);
+        if (!pid) {
+          pid = createUniquePlayerId();
+          localStorage.setItem(PLAYER_ID_KEY, pid);
+        }
+        return pid;
+      } catch {
+        return createUniquePlayerId();
+      }
+    }
+
+    const playerId = getPlayerId();
+
+    function isCloudBackendEnabled() {
+      return Boolean(BACKEND_CONFIG.supabaseUrl && BACKEND_CONFIG.supabaseAnonKey);
+    }
+
+    let supabaseClient = null;
+    function getSupabaseClient() {
+      if (!isCloudBackendEnabled()) return null;
+      if (!supabaseClient && window.supabase && typeof window.supabase.createClient === "function") {
+        supabaseClient = window.supabase.createClient(
+          BACKEND_CONFIG.supabaseUrl,
+          BACKEND_CONFIG.supabaseAnonKey
+        );
+      }
+      return supabaseClient;
+    }
+
+    function buildSupabaseHeaders(includeJson = false) {
+      const headers = {
+        "apikey": BACKEND_CONFIG.supabaseAnonKey
+      };
+      if (includeJson) {
+        headers["Content-Type"] = "application/json";
+      }
+      if (!BACKEND_CONFIG.supabaseAnonKey.startsWith("sb_publishable_")) {
+        headers["Authorization"] = `Bearer ${BACKEND_CONFIG.supabaseAnonKey}`;
+      }
+      return headers;
+    }
+
+    function makeFreshStrains() {
+      return Array.from({ length: TOTAL_STRAINS }, (_, i) => ({
+        number: i + 1,
+        label: `Strain ${i + 1}`,
+        choice: null,
+        comment: ""
+      }));
+    }
+
+    function loadPlayerDraft() {
+      try {
+        const raw = localStorage.getItem(DRAFT_KEY_PREFIX + playerId);
+        if (!raw) return makeFreshStrains();
+        const arr = JSON.parse(raw);
+        if (!Array.isArray(arr) || arr.length !== TOTAL_STRAINS) return makeFreshStrains();
+        return arr.map((item, idx) => ({
+          number: idx + 1,
+          label: `Strain ${idx + 1}`,
+          choice: item.choice === "KEEP" || item.choice === "GET_RID" ? item.choice : null,
+          comment: typeof item.comment === "string" ? item.comment : ""
+        }));
+      } catch {
+        return makeFreshStrains();
+      }
+    }
+
+    function savePlayerDraft() {
+      try {
+        localStorage.setItem(DRAFT_KEY_PREFIX + playerId, JSON.stringify(strains));
+      } catch {}
+    }
+
+    function getLocalSubmissions() {
+      try {
+        const raw = localStorage.getItem(SUBMISSIONS_LIST_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveLocalSubmission(record) {
+      try {
+        const all = getLocalSubmissions();
+        const idx = all.findIndex((item) => item.playerId === record.playerId);
+        if (idx >= 0) {
+          all[idx] = record;
+        } else {
+          all.unshift(record);
+        }
+        localStorage.setItem(SUBMISSIONS_LIST_KEY, JSON.stringify(all));
+      } catch {}
+    }
+
+    function deleteLocalSubmissionById(targetPlayerId) {
+      try {
+        const filtered = getLocalSubmissions().filter((item) => item.playerId !== targetPlayerId);
+        localStorage.setItem(SUBMISSIONS_LIST_KEY, JSON.stringify(filtered));
+      } catch {}
+    }
+
+    function normalizeRecord(row) {
+      const rawStrains = Array.isArray(row.strains) ? row.strains : [];
+      const mergedStrains = Array.from({ length: TOTAL_STRAINS }, (_, idx) => {
+        const n = idx + 1;
+        const existing = rawStrains.find((s) => Number(s.number) === n) || rawStrains[idx] || {};
+        const colVerdict = row[`strain_${n}_verdict`];
+        let choice = existing.choice === "KEEP" || existing.choice === "GET_RID" ? existing.choice : null;
+        if (!choice && typeof colVerdict === "string") {
+          const v = colVerdict.trim().toLowerCase();
+          if (v === "keep") choice = "KEEP";
+          else if (v === "get rid" || v === "get_rid") choice = "GET_RID";
+        }
+        const colComment = row[`strain_${n}_comment`];
+        const comment = typeof existing.comment === "string" && existing.comment
+          ? existing.comment
+          : (typeof colComment === "string" ? colComment : "");
+        return {
+          number: n,
+          label: `Strain ${n}`,
+          choice,
+          comment
+        };
+      });
+
+      return {
+        playerId: row.playerId ?? row.player_id ?? "UNKNOWN",
+        keepCount: Number(row.keepCount ?? row.keep_count ?? 0),
+        getRidCount: Number(row.getRidCount ?? row.get_rid_count ?? 0),
+        unansweredCount: Number(row.unansweredCount ?? row.unanswered_count ?? 0),
+        strains: mergedStrains,
+        submittedAt: row.submittedAt ?? row.submitted_at ?? new Date().toISOString()
+      };
+    }
+
+    function buildStrainColumnFields(strainList) {
+      const fields = {};
+      for (let i = 0; i < TOTAL_STRAINS; i++) {
+        const st = strainList[i] || {};
+        const n = i + 1;
+        const verdictLabel =
+          st.choice === "KEEP"
+            ? "Keep"
+            : st.choice === "GET_RID"
+            ? "Get Rid"
+            : "Unanswered";
+        fields[`strain_${n}_verdict`] = verdictLabel;
+        fields[`strain_${n}_comment`] = st.comment ? st.comment.trim() : "";
+      }
+      return fields;
+    }
+
+    async function pushSubmissionToBackend(record) {
+      saveLocalSubmission(record);
+      if (!isCloudBackendEnabled()) {
+        return { synced: false, fallback: "local" };
+      }
+
+      const payload = {
+        player_id: record.playerId,
+        keep_count: record.keepCount,
+        get_rid_count: record.getRidCount,
+        unanswered_count: record.unansweredCount,
+        strains: record.strains,
+        submitted_at: record.submittedAt,
+        ...buildStrainColumnFields(record.strains)
+      };
+
+      const client = getSupabaseClient();
+      if (client) {
+        const { error } = await client
+          .from(BACKEND_CONFIG.tableName)
+          .upsert(payload, { onConflict: "player_id" });
+        if (error) {
+          throw new Error(`Backend save failed: ${error.message}`);
+        }
+        return { synced: true, fallback: "cloud" };
+      }
+
+      const baseUrl = BACKEND_CONFIG.supabaseUrl.replace(/\/+$/, "");
+      const endpoint = `${baseUrl}/rest/v1/${BACKEND_CONFIG.tableName}?on_conflict=player_id`;
+
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          ...buildSupabaseHeaders(true),
+          "Prefer": "resolution=merge-duplicates,return=representation"
+        },
+        body: JSON.stringify(payload)
+      });
+
+      if (!res.ok) {
+        const errText = await res.text().catch(() => "");
+        throw new Error(`Backend save failed (${res.status}): ${errText}`);
+      }
+      return { synced: true, fallback: "cloud" };
+    }
+
+    async function fetchSubmissionsForAdmin() {
+      if (!isCloudBackendEnabled()) {
+        return { rows: getLocalSubmissions().map(normalizeRecord), source: "Local Browser" };
+      }
+
+      const client = getSupabaseClient();
+      if (client) {
+        const { data, error } = await client
+          .from(BACKEND_CONFIG.tableName)
+          .select("*")
+          .order("submitted_at", { ascending: false });
+        if (error) {
+          throw new Error(`Backend load failed: ${error.message}`);
+        }
+        return {
+          rows: Array.isArray(data) ? data.map(normalizeRecord) : [],
+          source: "Cloud Backend"
+        };
+      }
+
+      const baseUrl = BACKEND_CONFIG.supabaseUrl.replace(/\/+$/, "");
+      const endpoint = `${baseUrl}/rest/v1/${BACKEND_CONFIG.tableName}?select=*&order=submitted_at.desc`;
+
+      const res = await fetch(endpoint, {
+        method: "GET",
+        headers: buildSupabaseHeaders(false)
+      });
+
+      if (!res.ok) {
+        const errText = await res.text().catch(() => "");
+        throw new Error(`Backend load failed (${res.status}): ${errText}`);
+      }
+
+      const data = await res.json();
+      return {
+        rows: Array.isArray(data) ? data.map(normalizeRecord) : [],
+        source: "Cloud Backend"
+      };
+    }
+
+    async function deleteSingleSubmissionInBackend(targetPlayerId) {
+      deleteLocalSubmissionById(targetPlayerId);
+      if (!isCloudBackendEnabled()) return;
+
+      const client = getSupabaseClient();
+      if (client) {
+        const { error } = await client
+          .from(BACKEND_CONFIG.tableName)
+          .delete()
+          .eq("player_id", targetPlayerId);
+        if (error) {
+          throw new Error(`Cloud delete failed: ${error.message}`);
+        }
+        return;
+      }
+
+      const baseUrl = BACKEND_CONFIG.supabaseUrl.replace(/\/+$/, "");
+      const endpoint = `${baseUrl}/rest/v1/${BACKEND_CONFIG.tableName}?player_id=eq.${encodeURIComponent(targetPlayerId)}`;
+
+      const res = await fetch(endpoint, {
+        method: "DELETE",
+        headers: buildSupabaseHeaders(false)
+      });
+
+      if (!res.ok) {
+        const errText = await res.text().catch(() => "");
+        throw new Error(`Cloud delete failed (${res.status}): ${errText}`);
+      }
+    }
+
+    async function clearSubmissionsInBackend() {
+      try {
+        localStorage.removeItem(SUBMISSIONS_LIST_KEY);
+      } catch {}
+
+      if (!isCloudBackendEnabled()) return;
+
+      const client = getSupabaseClient();
+      if (client) {
+        const { error } = await client
+          .from(BACKEND_CONFIG.tableName)
+          .delete()
+          .neq("player_id", "__none__");
+        if (error) {
+          throw new Error(`Backend delete failed: ${error.message}`);
+        }
+        return;
+      }
+
+      const baseUrl = BACKEND_CONFIG.supabaseUrl.replace(/\/+$/, "");
+      const endpoint = `${baseUrl}/rest/v1/${BACKEND_CONFIG.tableName}?player_id=neq.__none__`;
+
+      const res = await fetch(endpoint, {
+        method: "DELETE",
+        headers: buildSupabaseHeaders(false)
+      });
+
+      if (!res.ok) {
+        const errText = await res.text().catch(() => "");
+        throw new Error(`Backend delete failed (${res.status}): ${errText}`);
+      }
+    }
+
+    let strains = loadPlayerDraft();
+    let adminSubmissionsCache = [];
+    const adminSelectedStrainByPlayer = {};
+    let pendingDeletePlayerId = null;
+    let pendingClearAllConfirm = false;
+
+    function showAdminBanner(message, isError = false) {
+      const banner = document.getElementById("adminActionBanner");
+      if (!banner) return;
+      banner.style.display = "block";
+      banner.className = `alert-box ${isError ? "alert-warn" : "alert-ok"}`;
+      banner.textContent = message;
+    }
+
+    function hideAdminBanner() {
+      const banner = document.getElementById("adminActionBanner");
+      if (banner) {
+        banner.style.display = "none";
+        banner.textContent = "";
+      }
+    }
+
+    function syncPlayerIdLabels() {
+      document.getElementById("topPlayerBadge").textContent = `ID: ${playerId}`;
+      document.getElementById("playerIdDisplay").textContent = playerId;
+      document.getElementById("hudPlayerId").textContent = playerId;
+      document.getElementById("resPlayerId").textContent = playerId;
+    }
+
+    function showPage(pageId) {
+      document.querySelectorAll(".page").forEach((sec) => {
+        sec.classList.toggle("active", sec.id === pageId);
+      });
+
+      const coverVideo = document.getElementById("coverVideo");
+      if (coverVideo && pageId === "page-cover") {
+        coverVideo.muted = true;
+        coverVideo.play().catch(() => {});
+      }
+
+      const rulesVideo = document.getElementById("rulesVideo");
+      if (rulesVideo && pageId === "page-rules") {
+        rulesVideo.muted = true;
+        rulesVideo.play().catch(() => {});
+      }
+
+      const bookShell = document.getElementById("bookShell");
+      bookShell.classList.toggle("scorecard-backdrop", pageId === "page-scorecard");
+      bookShell.classList.toggle("cover-backdrop", pageId === "page-results");
+
+      if (pageId === "page-results") {
+        renderPlayerResults();
+      }
+      if (pageId === "page-admin-dashboard") {
+        loadAndRenderAdminDashboard();
+      }
+      window.scrollTo(0, 0);
+    }
+
+    function getCounts() {
+      let keep = 0;
+      let drop = 0;
+      let missing = 0;
+      const missingNumbers = [];
+
+      for (const s of strains) {
+        if (s.choice === "KEEP") keep++;
+        else if (s.choice === "GET_RID") drop++;
+        else {
+          missing++;
+          missingNumbers.push(`#${s.number}`);
+        }
+      }
+      return {
+        keep,
+        drop,
+        missing,
+        answered: TOTAL_STRAINS - missing,
+        missingNumbers
+      };
+    }
+
+    function updateHud() {
+      const c = getCounts();
+      document.getElementById("hudProgressLabel").textContent = `${c.answered} / ${TOTAL_STRAINS} Done`;
+      document.getElementById("hudProgressFill").style.width = `${(c.answered / TOTAL_STRAINS) * 100}%`;
+      document.getElementById("hudKeep").textContent = c.keep;
+      document.getElementById("hudDrop").textContent = c.drop;
+      document.getElementById("hudMissing").textContent = c.missing;
+    }
+
+    function renderStrainsGrid() {
+      const grid = document.getElementById("strainsGrid");
+      grid.innerHTML = "";
+
+      strains.forEach((s, i) => {
+        const card = document.createElement("div");
+        card.className = `strain-row-card${s.choice ? " is-complete" : ""}`;
+        card.id = `strain-row-${i}`;
+
+        let badgeClass = "strain-picked-tag";
+        let badgeText = "Unanswered";
+        if (s.choice === "KEEP") {
+          badgeClass += " keep";
+          badgeText = "KEEP";
+        } else if (s.choice === "GET_RID") {
+          badgeClass += " drop";
+          badgeText = "GET RID";
+        }
+
+        card.innerHTML = `
+          <div class="strain-top">
+            <span class="strain-num-badge">STRAIN ${String(s.number).padStart(2, "0")}</span>
+            <span class="${badgeClass}" id="picked-tag-${i}">${badgeText}</span>
+          </div>
+          <div class="verdict-buttons">
+            <button
+              type="button"
+              class="verdict-btn btn-keep ${s.choice === "KEEP" ? "active" : ""}"
+              data-idx="${i}"
+              data-choice="KEEP"
+            >
+              KEEP
+            </button>
+            <button
+              type="button"
+              class="verdict-btn btn-get-rid ${s.choice === "GET_RID" ? "active" : ""}"
+              data-idx="${i}"
+              data-choice="GET_RID"
+            >
+              GET RID
+            </button>
+          </div>
+          <label class="guess-label" for="guess-${i}">Your Guess's</label>
+          <textarea
+            id="guess-${i}"
+            class="comment-input"
+            data-idx="${i}"
+            placeholder="Your Guess's for Strain ${s.number}..."
+          >${escapeHtml(s.comment)}</textarea>
+        `;
+        grid.appendChild(card);
+      });
+
+      grid.querySelectorAll(".verdict-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.idx);
+          const choice = btn.dataset.choice;
+          strains[idx].choice = choice;
+          savePlayerDraft();
+          updateHud();
+          refreshStrainRow(idx);
+        });
+      });
+
+      grid.querySelectorAll(".comment-input").forEach((ta) => {
+        ta.addEventListener("input", () => {
+          const idx = Number(ta.dataset.idx);
+          strains[idx].comment = ta.value;
+          savePlayerDraft();
+        });
+      });
+
+      updateHud();
+    }
+
+    function refreshStrainRow(idx) {
+      const s = strains[idx];
+      const card = document.getElementById(`strain-row-${idx}`);
+      const tag = document.getElementById(`picked-tag-${idx}`);
+      const keepBtn = card.querySelector('.verdict-btn[data-choice="KEEP"]');
+      const dropBtn = card.querySelector('.verdict-btn[data-choice="GET_RID"]');
+
+      card.classList.toggle("is-complete", Boolean(s.choice));
+      keepBtn.classList.toggle("active", s.choice === "KEEP");
+      dropBtn.classList.toggle("active", s.choice === "GET_RID");
+
+      if (s.choice === "KEEP") {
+        tag.className = "strain-picked-tag keep";
+        tag.textContent = "KEEP";
+      } else if (s.choice === "GET_RID") {
+        tag.className = "strain-picked-tag drop";
+        tag.textContent = "GET RID";
+      }
+    }
+
+    function renderPlayerResults(syncNote = "") {
+      const c = getCounts();
+      document.getElementById("resKeep").textContent = c.keep;
+      document.getElementById("resDrop").textContent = c.drop;
+      document.getElementById("resMissing").textContent = c.missing;
+
+      const warnBox = document.getElementById("unansweredWarning");
+      if (c.missing === 0) {
+        warnBox.className = "alert-box alert-ok";
+        warnBox.textContent = "All 15 strains have a selection. Ready to submit.";
+      } else {
+        warnBox.className = "alert-box alert-warn";
+        warnBox.textContent = `Unanswered strains (${c.missing}): ${c.missingNumbers.join(", ")}`;
+      }
+
+      const existingSub = getLocalSubmissions().find((item) => item.playerId === playerId);
+      const statusBanner = document.getElementById("submitStatusBanner");
+      if (existingSub || syncNote) {
+        statusBanner.style.display = "block";
+        const stamp = existingSub ? new Date(existingSub.submittedAt).toLocaleString() : "";
+        statusBanner.textContent = syncNote
+          ? `${syncNote} (${stamp})`
+          : `Submitted & saved under ${playerId} (${stamp}).`;
+      } else {
+        statusBanner.style.display = "none";
+      }
+
+      const listEl = document.getElementById("playerBreakdownList");
+      listEl.innerHTML = strains
+        .map((s) => {
+          const verdictLabel =
+            s.choice === "KEEP"
+              ? '<span style="color:#4ade80;">KEEP</span>'
+              : s.choice === "GET_RID"
+              ? '<span style="color:#f87171;">GET RID</span>'
+              : '<span style="color:var(--gold-300);">UNANSWERED</span>';
+          const commentText = s.comment.trim() ? `Your Guess's: “${escapeHtml(s.comment.trim())}”` : "No guess entered";
+          return `
+            <div class="breakdown-item">
+              <div class="breakdown-top">
+                <span>Strain ${s.number}</span>
+                ${verdictLabel}
+              </div>
+              <div class="breakdown-note">${commentText}</div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function isAdminAuthed() {
+      try {
+        return sessionStorage.getItem(ADMIN_AUTH_SESSION_KEY) === "true";
+      } catch {
+        return false;
+      }
+    }
+
+    function getStrainDetailsForPlayer(sub, strainNum) {
+      const found = sub.strains.find((st) => Number(st.number) === Number(strainNum)) || {
+        number: Number(strainNum),
+        choice: null,
+        comment: ""
+      };
+      if (found.choice === "KEEP") {
+        return { verdictLabel: "Keep", verdictClass: "keep", comment: found.comment || "" };
+      }
+      if (found.choice === "GET_RID") {
+        return { verdictLabel: "Get Rid", verdictClass: "drop", comment: found.comment || "" };
+      }
+      return { verdictLabel: "Unanswered", verdictClass: "none", comment: found.comment || "" };
+    }
+
+    function renderAdminSubmissions(submissions) {
+      const totalPlayers = submissions.length;
+      const avgKeep = totalPlayers
+        ? (submissions.reduce((acc, r) => acc + r.keepCount, 0) / totalPlayers).toFixed(1)
+        : "0.0";
+      const avgDrop = totalPlayers
+        ? (submissions.reduce((acc, r) => acc + r.getRidCount, 0) / totalPlayers).toFixed(1)
+        : "0.0";
+
+      document.getElementById("adminTotalPlayers").textContent = totalPlayers;
+      document.getElementById("adminAvgKeep").textContent = avgKeep;
+      document.getElementById("adminAvgDrop").textContent = avgDrop;
+
+      const container = document.getElementById("adminSubmissionsContainer");
+      if (!submissions.length) {
+        container.innerHTML = `<div class="panel" style="text-align:center;color:var(--text-muted);">No player submissions recorded yet.</div>`;
+        return;
+      }
+
+      const strainOptionsHtml = Array.from({ length: TOTAL_STRAINS }, (_, idx) => {
+        const num = idx + 1;
+        return `<option value="${num}">Strain ${num}</option>`;
+      }).join("");
+
+      container.innerHTML = submissions
+        .map((sub, subIdx) => {
+          const selectedNum = adminSelectedStrainByPlayer[sub.playerId] || 1;
+          const details = getStrainDetailsForPlayer(sub, selectedNum);
+          const isConfirming = pendingDeletePlayerId === sub.playerId;
+
+          return `
+            <div class="admin-player-card" data-sub-idx="${subIdx}">
+              <div class="admin-player-header">
+                <div>
+                  <span style="font-size:0.72rem;color:var(--gold-300);text-transform:uppercase;letter-spacing:0.08em;">Player ID</span>
+                  <strong style="font-family:'Bebas Neue',sans-serif;font-size:1.35rem;color:var(--gold-100);letter-spacing:0.06em;margin-left:6px;">${escapeHtml(sub.playerId)}</strong>
+                  <div style="font-size:0.74rem;color:var(--text-muted);">${new Date(sub.submittedAt).toLocaleString()}</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:0.8rem;">
+                  <span>
+                    <span style="color:#4ade80;font-weight:700;">Keep: ${sub.keepCount}</span> ·
+                    <span style="color:#f87171;font-weight:700;">Get Rid: ${sub.getRidCount}</span> ·
+                    <span style="color:var(--gold-300);">Left: ${sub.unansweredCount}</span>
+                  </span>
+                  <button
+                    type="button"
+                    class="admin-delete-player-btn"
+                    data-player-id="${escapeHtml(sub.playerId)}"
+                    aria-label="Delete submission for ${escapeHtml(sub.playerId)}"
+                  >
+                    Delete
+                  </button>
+                </div>
+              </div>
+
+              ${isConfirming ? `
+                <div class="admin-confirm-bar">
+                  <span>Delete <strong>${escapeHtml(sub.playerId)}</strong> permanently?</span>
+                  <div class="admin-confirm-actions">
+                    <button
+                      type="button"
+                      class="admin-mini-btn confirm"
+                      data-confirm-delete="${escapeHtml(sub.playerId)}"
+                    >
+                      Yes, Delete
+                    </button>
+                    <button
+                      type="button"
+                      class="admin-mini-btn cancel"
+                      data-cancel-delete="true"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              ` : ""}
+
+              <div class="admin-inspector-row">
+                <div class="admin-inspector-controls">
+                  <select class="admin-strain-select" data-sub-idx="${subIdx}" aria-label="Select Strain 1 to 15">
+                    ${strainOptionsHtml}
+                  </select>
+                  <span class="admin-verdict-pill ${details.verdictClass}" id="admin-verdict-${subIdx}">${details.verdictLabel}</span>
+                </div>
+                <textarea
+                  class="admin-comment-box"
+                  id="admin-comment-${subIdx}"
+                  data-sub-idx="${subIdx}"
+                  placeholder="No comment left for this strain..."
+                >${escapeHtml(details.comment)}</textarea>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      container.querySelectorAll(".admin-strain-select").forEach((sel) => {
+        const subIdx = Number(sel.dataset.subIdx);
+        const sub = submissions[subIdx];
+        const chosenNum = adminSelectedStrainByPlayer[sub.playerId] || 1;
+        sel.value = String(chosenNum);
+
+        sel.addEventListener("change", () => {
+          const nextNum = Number(sel.value);
+          adminSelectedStrainByPlayer[sub.playerId] = nextNum;
+          const updated = getStrainDetailsForPlayer(sub, nextNum);
+
+          const pill = document.getElementById(`admin-verdict-${subIdx}`);
+          pill.className = `admin-verdict-pill ${updated.verdictClass}`;
+          pill.textContent = updated.verdictLabel;
+
+          const box = document.getElementById(`admin-comment-${subIdx}`);
+          box.value = updated.comment;
+        });
+      });
+
+      container.querySelectorAll(".admin-comment-box").forEach((box) => {
+        const subIdx = Number(box.dataset.subIdx);
+        const sub = submissions[subIdx];
+
+        box.addEventListener("input", () => {
+          const activeNum = adminSelectedStrainByPlayer[sub.playerId] || 1;
+          const target = sub.strains.find((st) => Number(st.number) === Number(activeNum));
+          if (target) {
+            target.comment = box.value;
+          }
+          saveLocalSubmission(sub);
+        });
+      });
+
+      container.querySelectorAll(".admin-delete-player-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          pendingDeletePlayerId = btn.dataset.playerId;
+          renderAdminSubmissions(adminSubmissionsCache);
+        });
+      });
+
+      container.querySelectorAll("[data-cancel-delete]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          pendingDeletePlayerId = null;
+          renderAdminSubmissions(adminSubmissionsCache);
+        });
+      });
+
+      container.querySelectorAll("[data-confirm-delete]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const targetId = btn.dataset.confirmDelete;
+          btn.disabled = true;
+          btn.textContent = "Deleting...";
+          try {
+            await deleteSingleSubmissionInBackend(targetId);
+            pendingDeletePlayerId = null;
+            delete adminSelectedStrainByPlayer[targetId];
+            adminSubmissionsCache = adminSubmissionsCache.filter((item) => item.playerId !== targetId);
+            renderAdminSubmissions(adminSubmissionsCache);
+            showAdminBanner(`Deleted submission for ${targetId}.`, false);
+          } catch (err) {
+            pendingDeletePlayerId = null;
+            renderAdminSubmissions(adminSubmissionsCache);
+            showAdminBanner(`Could not delete ${targetId} from cloud (${err.message}). Make sure Supabase DELETE policy is enabled.`, true);
+          }
+        });
+      });
+    }
+
+    async function loadAndRenderAdminDashboard() {
+      const badge = document.getElementById("adminStorageModeBadge");
+      pendingDeletePlayerId = null;
+      document.getElementById("adminSubmissionsContainer").innerHTML =
+        `<div class="panel" style="text-align:center;color:var(--gold-300);">Loading submissions...</div>`;
+
+      try {
+        const result = await fetchSubmissionsForAdmin();
+        adminSubmissionsCache = result.rows;
+        badge.textContent = `Storage: ${result.source}`;
+      } catch (err) {
+        adminSubmissionsCache = getLocalSubmissions().map(normalizeRecord);
+        badge.textContent = "Storage: Local Browser (Cloud Error)";
+        showAdminBanner(err.message, true);
+      }
+
+      renderAdminSubmissions(adminSubmissionsCache);
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Navigation buttons
+    document.getElementById("openFromCoverBtn").addEventListener("click", () => showPage("page-rules"));
+    document.getElementById("backCoverBtn").addEventListener("click", () => showPage("page-cover"));
+    document.getElementById("startScorecardBtn").addEventListener("click", () => showPage("page-player-id"));
+    document.getElementById("backRulesBtn").addEventListener("click", () => showPage("page-rules"));
+    document.getElementById("beginScoringBtn").addEventListener("click", () => showPage("page-scorecard"));
+    document.getElementById("backToIdBtn").addEventListener("click", () => showPage("page-player-id"));
+    document.getElementById("reviewResultsBtn").addEventListener("click", () => showPage("page-results"));
+    document.getElementById("editAnswersBtn").addEventListener("click", () => showPage("page-scorecard"));
+
+    // Final submission + Thank You screen overlay
+    const thankYouOverlay = document.getElementById("thankYouOverlay");
+    const finalSubmitBtn = document.getElementById("finalSubmitBtn");
+
+    finalSubmitBtn.addEventListener("click", async () => {
+      const c = getCounts();
+      const record = {
+        playerId,
+        keepCount: c.keep,
+        getRidCount: c.drop,
+        unansweredCount: c.missing,
+        strains: JSON.parse(JSON.stringify(strains)),
+        submittedAt: new Date().toISOString()
+      };
+
+      finalSubmitBtn.disabled = true;
+      let syncMsg = "Saved locally on this device";
+
+      try {
+        const outcome = await pushSubmissionToBackend(record);
+        syncMsg = outcome.synced
+          ? `Saved to back-end database under ${playerId}`
+          : `Saved locally under ${playerId}`;
+      } catch (err) {
+        syncMsg = `Saved locally under ${playerId} (${err.message})`;
+      } finally {
+        finalSubmitBtn.disabled = false;
+      }
+
+      renderPlayerResults(syncMsg);
+      document.getElementById("thankYouPlayerMeta").textContent =
+        `${syncMsg} • Keep: ${c.keep} • Get Rid: ${c.drop}`;
+      thankYouOverlay.classList.add("open");
+    });
+
+    document.getElementById("viewSubmittedSummaryBtn").addEventListener("click", () => {
+      thankYouOverlay.classList.remove("open");
+      showPage("page-results");
+    });
+
+    document.getElementById("returnCoverFromThanksBtn").addEventListener("click", () => {
+      thankYouOverlay.classList.remove("open");
+      showPage("page-cover");
+    });
+
+    // Admin login & controls
+    document.getElementById("openAdminBtn").addEventListener("click", () => {
+      thankYouOverlay.classList.remove("open");
+      hideAdminBanner();
+      document.getElementById("adminLoginError").textContent = "";
+      if (isAdminAuthed()) {
+        showPage("page-admin-dashboard");
+      } else {
+        showPage("page-admin-login");
+      }
+    });
+
+    document.getElementById("cancelAdminLoginBtn").addEventListener("click", () => showPage("page-cover"));
+
+    document.getElementById("adminLoginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const enteredId = document.getElementById("adminIdInput").value.trim();
+      const enteredPass = document.getElementById("adminPassInput").value;
+      const errEl = document.getElementById("adminLoginError");
+
+      if (enteredId === ADMIN_CREDENTIALS.id && enteredPass === ADMIN_CREDENTIALS.password) {
+        try {
+          sessionStorage.setItem(ADMIN_AUTH_SESSION_KEY, "true");
+        } catch {}
+        document.getElementById("adminIdInput").value = "";
+        document.getElementById("adminPassInput").value = "";
+        errEl.textContent = "";
+        showPage("page-admin-dashboard");
+      } else {
+        errEl.textContent = "Invalid Admin ID or Password.";
+      }
+    });
+
+    document.getElementById("adminLogoutBtn").addEventListener("click", () => {
+      try {
+        sessionStorage.removeItem(ADMIN_AUTH_SESSION_KEY);
+      } catch {}
+      showPage("page-cover");
+    });
+
+    document.getElementById("exportCsvBtn").addEventListener("click", () => {
+      const submissions = adminSubmissionsCache.length ? adminSubmissionsCache : getLocalSubmissions();
+      const headers = [
+        "Player ID",
+        "Submitted At",
+        "Keep Count",
+        "Get Rid Count",
+        "Unanswered Count",
+        ...Array.from({ length: TOTAL_STRAINS }, (_, i) => `Strain ${i + 1} Verdict`),
+        ...Array.from({ length: TOTAL_STRAINS }, (_, i) => `Strain ${i + 1} Your Guess's`)
+      ];
+
+      const csvCell = (val) => `"${String(val ?? "").replace(/"/g, '""')}"`;
+
+      const rows = submissions.map((sub) => [
+        csvCell(sub.playerId),
+        csvCell(sub.submittedAt),
+        csvCell(sub.keepCount),
+        csvCell(sub.getRidCount),
+        csvCell(sub.unansweredCount),
+        ...sub.strains.map((st) => csvCell(st.choice || "UNANSWERED")),
+        ...sub.strains.map((st) => csvCell(st.comment || ""))
+      ].join(","));
+
+      const csvContent = [headers.map(csvCell).join(","), ...rows].join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `find-the-keepers-easter-results-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("clearAllSubmissionsBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("clearAllSubmissionsBtn");
+      if (!pendingClearAllConfirm) {
+        pendingClearAllConfirm = true;
+        btn.textContent = "Tap Again to Confirm Clear All";
+        showAdminBanner("Tap 'Tap Again to Confirm Clear All' to permanently delete every submission.", true);
+        setTimeout(() => {
+          if (pendingClearAllConfirm) {
+            pendingClearAllConfirm = false;
+            btn.textContent = "Clear Saved Submissions";
+          }
+        }, 5000);
+        return;
+      }
+
+      pendingClearAllConfirm = false;
+      btn.disabled = true;
+      btn.textContent = "Clearing...";
+      try {
+        await clearSubmissionsInBackend();
+        await loadAndRenderAdminDashboard();
+        showAdminBanner("All saved submissions cleared.", false);
+      } catch (err) {
+        showAdminBanner(`Clear failed: ${err.message}`, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Clear Saved Submissions";
+      }
+    });
+
+    // Init
+    applyImages();
+    syncPlayerIdLabels();
+    renderStrainsGrid();
+  </script>
+</body>
+</html>
